@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 
+	"go-project/internal/api"
 	"go-project/internal/config"
 	"go-project/internal/store"
 )
@@ -18,14 +19,13 @@ func main() {
 	}
 	defer db.Close()
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("OK"))
-	})
+	a := &api.API{
+		Users:    store.NewUserStore(db),
+		Sessions: store.NewSessionStore(db),
+	}
 
 	log.Printf("serveur API à l'écoute sur %s", cfg.HTTPAddr)
-	if err := http.ListenAndServe(cfg.HTTPAddr, mux); err != nil {
+	if err := http.ListenAndServe(cfg.HTTPAddr, a.NewRouter()); err != nil {
 		log.Fatalf("serveur arrêté: %v", err)
 	}
 }
