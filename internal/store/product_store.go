@@ -83,6 +83,17 @@ func (s *ProductStore) Search(ctx context.Context, f ProductSearch) ([]models.Pr
 	return products, rows.Err()
 }
 
+// GetByBusinessID récupère un produit par son identifiant métier
+// (ex: PDT-7D2K8N). Retourne sql.ErrNoRows si aucun produit ne correspond.
+func (s *ProductStore) GetByBusinessID(ctx context.Context, businessID string) (models.Product, error) {
+	var p models.Product
+	err := s.db.QueryRowContext(ctx, `
+		SELECT id, business_id, name, description, category, price_ht, created_at
+		FROM products WHERE business_id = $1
+	`, businessID).Scan(&p.ID, &p.BusinessID, &p.Name, &p.Description, &p.Category, &p.PriceHT, &p.CreatedAt)
+	return p, err
+}
+
 // Create insère un nouveau produit avec l'identifiant métier fourni.
 func (s *ProductStore) Create(ctx context.Context, businessID, name, description, category string, priceHT float64) (models.Product, error) {
 	var p models.Product

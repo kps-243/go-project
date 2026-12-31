@@ -23,6 +23,7 @@ func main() {
 		Users:    store.NewUserStore(db),
 		Sessions: store.NewSessionStore(db),
 		Products: store.NewProductStore(db),
+		Carts:    store.NewCartStore(db),
 	}
 
 	log.Printf("serveur API à l'écoute sur %s", cfg.HTTPAddr)

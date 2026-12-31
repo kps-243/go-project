@@ -12,6 +12,7 @@ type API struct {
 	Users    *store.UserStore
 	Sessions *store.SessionStore
 	Products *store.ProductStore
+	Carts    *store.CartStore
 }
 
 // NewRouter construit le routeur HTTP de l'application.
@@ -30,6 +31,11 @@ func (a *API) NewRouter() http.Handler {
 
 	mux.HandleFunc("GET /products", a.handleSearchProducts)
 	mux.Handle("POST /products", a.requireAdmin(http.HandlerFunc(a.handleCreateProduct)))
+
+	mux.Handle("GET /cart", a.requireAuth(http.HandlerFunc(a.handleGetCart)))
+	mux.Handle("POST /cart/items", a.requireAuth(http.HandlerFunc(a.handleAddCartItem)))
+	mux.Handle("PATCH /cart/items/{businessID}", a.requireAuth(http.HandlerFunc(a.handleSetCartItemQuantity)))
+	mux.Handle("DELETE /cart/items/{businessID}", a.requireAuth(http.HandlerFunc(a.handleRemoveCartItem)))
 
 	return mux
 }
