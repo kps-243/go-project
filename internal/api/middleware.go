@@ -31,7 +31,7 @@ func (a *API) requireAuth(next http.Handler) http.Handler {
 				writeError(w, http.StatusUnauthorized, "session invalide")
 				return
 			}
-			writeError(w, http.StatusInternalServerError, "erreur serveur")
+			writeInternalError(w, err)
 			return
 		}
 		if time.Now().After(session.ExpiresAt) {
@@ -41,13 +41,26 @@ func (a *API) requireAuth(next http.Handler) http.Handler {
 
 		user, err := a.Users.GetByID(r.Context(), session.UserID)
 		if err != nil {
-			writeError(w, http.StatusInternalServerError, "erreur serveur")
+			writeInternalError(w, err)
 			return
 		}
 
 		ctx := context.WithValue(r.Context(), ctxKeyUser, user)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
+}
+
+// requireAdmin vérifie l'authentification (comme requireAuth) puis que
+// l'utilisateur authentifié est administrateur.
+func (a *API) requireAdmin(next http.Handler) http.Handler {
+	return a.requireAuth(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user, _ := userFromContext(r)
+		if !user.IsAdmin {
+			writeError(w, http.StatusForbidden, "accès réservé aux administrateurs")
+			return
+		}
+		next.ServeHTTP(w, r)
+	}))
 }
 
 func bearerToken(r *http.Request) (string, bool) {

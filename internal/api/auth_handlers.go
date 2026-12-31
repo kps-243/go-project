@@ -45,25 +45,25 @@ func (a *API) handleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "un compte existe déjà avec cet email")
 		return
 	} else if err != sql.ErrNoRows {
-		writeError(w, http.StatusInternalServerError, "erreur serveur")
+		writeInternalError(w, err)
 		return
 	}
 
 	passwordHash, err := auth.HashPassword(req.Password)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "erreur serveur")
+		writeInternalError(w, err)
 		return
 	}
 
 	code, err := auth.GenerateConfirmationCode()
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "erreur serveur")
+		writeInternalError(w, err)
 		return
 	}
 
 	user, err := a.Users.Create(r.Context(), req.Email, passwordHash, code, time.Now().Add(confirmationCodeTTL))
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "erreur serveur")
+		writeInternalError(w, err)
 		return
 	}
 
@@ -107,7 +107,7 @@ func (a *API) handleConfirm(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := a.Users.Confirm(r.Context(), user.ID); err != nil {
-		writeError(w, http.StatusInternalServerError, "erreur serveur")
+		writeInternalError(w, err)
 		return
 	}
 
@@ -148,13 +148,13 @@ func (a *API) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 	token, err := auth.GenerateToken()
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "erreur serveur")
+		writeInternalError(w, err)
 		return
 	}
 	expiresAt := time.Now().Add(sessionTTL)
 
 	if err := a.Sessions.Create(r.Context(), token, user.ID, expiresAt); err != nil {
-		writeError(w, http.StatusInternalServerError, "erreur serveur")
+		writeInternalError(w, err)
 		return
 	}
 
@@ -226,12 +226,12 @@ func (a *API) handleResetPassword(w http.ResponseWriter, r *http.Request) {
 
 	passwordHash, err := auth.HashPassword(req.NewPassword)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "erreur serveur")
+		writeInternalError(w, err)
 		return
 	}
 
 	if err := a.Users.UpdatePassword(r.Context(), user.ID, passwordHash); err != nil {
-		writeError(w, http.StatusInternalServerError, "erreur serveur")
+		writeInternalError(w, err)
 		return
 	}
 

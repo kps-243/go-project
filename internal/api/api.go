@@ -11,6 +11,7 @@ import (
 type API struct {
 	Users    *store.UserStore
 	Sessions *store.SessionStore
+	Products *store.ProductStore
 }
 
 // NewRouter construit le routeur HTTP de l'application.
@@ -26,6 +27,9 @@ func (a *API) NewRouter() http.Handler {
 	mux.HandleFunc("POST /auth/reset-password", a.handleResetPassword)
 
 	mux.Handle("GET /me", a.requireAuth(http.HandlerFunc(a.handleMe)))
+
+	mux.HandleFunc("GET /products", a.handleSearchProducts)
+	mux.Handle("POST /products", a.requireAdmin(http.HandlerFunc(a.handleCreateProduct)))
 
 	return mux
 }

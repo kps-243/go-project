@@ -19,7 +19,6 @@ func CheckPassword(hash, password string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) == nil
 }
 
-
 func GenerateToken() (string, error) {
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
@@ -31,7 +30,6 @@ func GenerateToken() (string, error) {
 // confirmationAlphabet exclut les caractères ambigus (0/O, 1/I) pour que
 // le code reste facile à recopier à la main.
 const confirmationAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-
 
 func GenerateConfirmationCode() (string, error) {
 	const length = 6

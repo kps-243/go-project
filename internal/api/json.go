@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 )
 
@@ -15,6 +16,13 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 // writeError renvoie une erreur JSON uniforme : {"error": "message"}.
 func writeError(w http.ResponseWriter, status int, message string) {
 	writeJSON(w, status, map[string]string{"error": message})
+}
+
+// writeInternalError logge l'erreur réelle côté serveur (pour le débogage)
+// et renvoie un message générique au client, sans détail d'implémentation.
+func writeInternalError(w http.ResponseWriter, err error) {
+	log.Printf("erreur interne: %v", err)
+	writeError(w, http.StatusInternalServerError, "erreur serveur")
 }
 
 // readJSON décode le corps de la requête dans v.
